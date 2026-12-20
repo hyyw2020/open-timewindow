@@ -13861,38 +13861,6 @@
     .line 5
     invoke-super {p0, p1}, Landroid/app/Activity;->onCreate(Landroid/os/Bundle;)V
 
-    # B1: Android 13 (API33)+ 运行时申请通知权限；低版本不执行任何相关调用
-    sget p1, Landroid/os/Build$VERSION;->SDK_INT:I
-
-    const/16 v2, 0x21
-
-    if-lt p1, v2, :cond_b1_skip
-
-    const-string p1, "android.permission.POST_NOTIFICATIONS"
-
-    invoke-virtual {p0, p1}, Landroid/content/Context;->checkSelfPermission(Ljava/lang/String;)I
-
-    move-result p1
-
-    if-eqz p1, :cond_b1_skip
-
-    const/4 v2, 0x1
-
-    new-array v2, v2, [Ljava/lang/String;
-
-    const/4 p1, 0x0
-
-    const-string v3, "android.permission.POST_NOTIFICATIONS"
-
-    aput-object v3, v2, p1
-
-    const/16 p1, 0x67
-
-    invoke-virtual {p0, v2, p1}, Landroid/app/Activity;->requestPermissions([Ljava/lang/String;I)V
-
-    :cond_b1_skip
-
-
     .line 6
     .line 7
     .line 8

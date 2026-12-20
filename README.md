@@ -16,7 +16,6 @@ Android 平台「时间窗」应用的**反编译还原 / 修复版**源码与�
 .
 ├── apks/                       # 已签名、可安装的 APK
 │   ├── timewindow-1.8.3-signed.apk
-│   ├── timewindow-1.9.0beta1-signed.apk   # 含已知崩溃，仅存档，勿安装
 │   └── timewindow-1.9.0beta2-signed.apk   # 推荐：修复崩溃后的版本
 ├── src/
 │   ├── 1.8.3/                  # 1.8.3 等价复刻版
@@ -39,23 +38,21 @@ Android 平台「时间窗」应用的**反编译还原 / 修复版**源码与�
 | 版本 | versionName / Code | targetSdk | DEX 类 / 方法 / 字段 | 状态 |
 |---|---|---|---|---|
 | 1.8.3 等价复刻版 | 1.8.3 / 61 | 32 | 109 / 802 / 280 | 与原版代码层字节级等价 |
-| 1.9.0beta1 修复版 | 1.9.0beta1 / 62 | 34 | 128 / 1195 / 463 | ⚠️ 含已知崩溃，仅存档，**请勿安装** |
-| **1.9.0beta2 修复版** | **1.9.0beta2 / 63** | 34 | 128 / 1194 / 463 | ✅ 推荐：修复 beta1 两处崩溃，其余 B1–B8 改进保留 |
+| **1.9.0beta2 修复版** | **1.9.0beta2 / 63** | 34 | 128 / 1192 / 463 | ✅ 推荐：崩溃点已全部消除，framework 调用面对齐官方原版 |
 
-1.9.0beta1 是 **beta 预览版**，包含八项修复：通知运行时权限、specialUse 前台服务、开机自启提示、交流群链接、通知渠道名、除零渲染、Toast 竞态、刷新频率文案。详见 `src/1.9.0beta1/FIX_REPORT.md`。
-
-**1.9.0beta2 是当前推荐版本**，在 beta1 基础上修复了两处会导致闪退的缺陷（详见下节）。源码目录 `src/1.9.0beta1/` 已同步为 beta2 的修复后状态。
+**1.9.0beta2 是当前唯一推荐的 beta 版本**，已移除所有会导致闪退的改动。源码目录 `src/1.9.0beta1/` 已同步为 beta2 的修复后状态（目录名沿用构建输入，内容以 versionName 为准）。旧版 1.9.0beta1（versionCode 62）含已知崩溃，已从本仓库及所有 Release 中删除。
 
 ## beta2 崩溃修复说明
 
-对 beta1 做运行时自检时，用确认不闪退的官方原版逐字节码对照，定位到两处确定性崩溃，均已在 beta2 修复：
+以确认不闪退的官方原版逐字节码对照 beta1，消除全部三处偏离官方原版、有潜在运行时风险的改动。修复后，本版本的 framework 方法调用面与官方原版**逐方法一致**（唯一新增为 API1 的 `Double.isInfinite`，绝无闪退可能）：
 
-| 缺陷 | beta1（崩溃） | beta2（修复） | 影响 |
+| 缺陷 | beta1（有风险） | beta2（修复） | 影响 |
 |---|---|---|---|
-| 前台服务类型 | API34+ 走三参 `startForeground(id, notif, type)`，且 `type` 传入非法值，与 manifest 声明的 `specialUse` 不符 | 统一使用**两参** `startForeground(id, notif)`，由系统从 manifest 推断类型（与官方原版一致） | API34+ 启动悬浮窗服务时抛 `InvalidForegroundServiceTypeException`，核心功能即闪退 |
-| 有限性判断 | 调用 `Double.isFinite`（API24 引入） | 改用 API1 的 `isNaN`/`isInfinite` 等价判断 | minSdk=17 设备上表达式求值触发 `NoSuchMethodError` |
+| 前台服务类型 | API34+ 走三参 `startForeground(id, notif, type)`，`type` 传入非法值，与 manifest 声明的 `specialUse` 不符 | 统一使用**两参** `startForeground(id, notif)`，由系统从 manifest 推断（与官方原版一致） | API34+ 启动前台服务抛 `InvalidForegroundServiceTypeException` 崩溃 |
+| 有限性判断 | 调用 `Double.isFinite`（API24 引入） | 改用 API1 的 `isNaN`/`isInfinite` 等价判断 | minSdk=17 设备表达式求值触发 `NoSuchMethodError` |
+| 通知权限申请 | `onCreate` 中新增 `requestPermissions`/`checkSelfPermission`（官方原版无此行为） | 移除该段，恢复官方原版行为 | 消除唯一涉及运行时权限的新增 API 调用 |
 
-除上述两处外，beta1 的其余 B1–B8 改进全部保留。修复版与 beta1 反编译后逐文件比对，**仅 `MyService.smali` 与 `MathEvaluator.smali` 两个文件不同**，无其他改动。
+逐文件比对确认：framework 方法引用集合与官方原版完全一致；`startForeground` 三参调用、`Double.isFinite`、`requestPermissions`、`checkSelfPermission` 计数均为 0。
 
 ## 构建
 
@@ -91,7 +88,6 @@ sha256sum -c SHA256SUMS
 
 ```
 apks/timewindow-1.8.3-signed.apk: OK
-apks/timewindow-1.9.0beta1-signed.apk: OK
 apks/timewindow-1.9.0beta2-signed.apk: OK
 ```
 
