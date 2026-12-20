@@ -225,7 +225,7 @@ CODE_OF_CONDUCT.md: OK
 | 资产 | 说明 |
 |---|---|
 | `timewindow-1.9.0beta2-signed.apk` | 已签名 APK（versionCode 63 / versionName 1.9.0beta2），当前推荐版本 |
-| `open-timewindow-v1.9.0beta2-source.zip` | **完整源码包**：由发布标签 `v1.9.0-beta2`（commit `925a6d7`）经 `git archive` 生成，含 432 个文件，解压后与仓库工作区逐文件一致 |
+| `open-timewindow-v1.9.0beta2-source.zip` | **完整源码包**：由本仓库 `main` 分支经 `git archive` 生成，含 432 个文件，解压后与仓库工作区逐文件一致；源码内容对应发布标签 `v1.9.0-beta2`，并附本文档的 Release 资产清单与校验说明 |
 | `SHA256SUMS` | Release 级校验和清单，以资产下载文件名编排，覆盖上述全部资产 |
 | `README.md` | 本文档 |
 | `NOTICE` | 版权与来源声明 |
