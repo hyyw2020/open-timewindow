@@ -131,6 +131,8 @@ apksigner sign --ks my.jks --out signed.apk aligned.apk
 
 ### 5.4 校验
 
+**在仓库根目录校验**（覆盖仓库内两个 APK）：
+
 ```bash
 sha256sum -c SHA256SUMS
 ```
@@ -141,6 +143,31 @@ sha256sum -c SHA256SUMS
 apks/timewindow-1.8.3-signed.apk: OK
 apks/timewindow-1.9.0beta2-signed.apk: OK
 ```
+
+**在 Release 下载目录校验**（覆盖从 Release 下载的全部资产，含源码包）：
+
+Release 资产 `SHA256SUMS` 以**扁平文件名**编排，对应 Release 页面上各资产的下载名。在同一目录下执行：
+
+```bash
+sha256sum -c SHA256SUMS
+```
+
+预期输出：
+
+```
+timewindow-1.9.0beta2-signed.apk: OK
+open-timewindow-v1.9.0beta2-source.zip: OK
+README.md: OK
+NOTICE: OK
+LICENSE: OK
+BETA2_FIX.md: OK
+THIRD_PARTY_NOTICES.md: OK
+CONTRIBUTING.md: OK
+SECURITY.md: OK
+CODE_OF_CONDUCT.md: OK
+```
+
+> 仓库根目录的 `SHA256SUMS` 与 Release 资产 `SHA256SUMS` 内容不同：前者以仓库相对路径（`apks/...`）编排，后者以 Release 下载文件名编排。两者各自校验对应的下载形态，请勿混用。
 
 ---
 
@@ -190,6 +217,35 @@ apks/timewindow-1.9.0beta2-signed.apk: OK
 | Gitee | https://gitee.com/nlxxai/open-timewindow |
 
 > **关于仓库名**：两个平台均不允许使用中文仓库名（GitHub 返回名称冲突，Gitee 明确要求仅含字母、数字、下划线、中划线与英文句号），因此仓库实际名称为 `open-timewindow`，本文档标题保留「开源时间窗」。
+
+### 8.1 Release 资产清单
+
+两个平台的 `v1.9.0-beta2` Release 资产完全一致，共 11 项：
+
+| 资产 | 说明 |
+|---|---|
+| `timewindow-1.9.0beta2-signed.apk` | 已签名 APK（versionCode 63 / versionName 1.9.0beta2），当前推荐版本 |
+| `open-timewindow-v1.9.0beta2-source.zip` | **完整源码包**：由发布标签 `v1.9.0-beta2`（commit `925a6d7`）经 `git archive` 生成，含 432 个文件，解压后与仓库工作区逐文件一致 |
+| `SHA256SUMS` | Release 级校验和清单，以资产下载文件名编排，覆盖上述全部资产 |
+| `README.md` | 本文档 |
+| `NOTICE` | 版权与来源声明 |
+| `LICENSE` | Apache License 2.0 全文 |
+| `BETA2_FIX.md` | beta2 崩溃修复的完整技术说明 |
+| `THIRD_PARTY_NOTICES.md` | 第三方组件与许可证清单 |
+| `CONTRIBUTING.md` | 贡献指南（含 DCO 与许可条款） |
+| `SECURITY.md` | 安全漏洞私下披露流程与响应时限 |
+| `CODE_OF_CONDUCT.md` | 社区行为准则（Contributor Covenant 2.1） |
+
+**源码包内容**：`src/1.8.3/`（等价复刻工程，含 apktool 工程与 CFR 反编译的 Java 源码）、`src/1.9.0beta1/`（1.9.0beta2 修复版源码，含 smali / res / kotlin 与 `CHANGES.diff`、`FIX_REPORT.md`）、`apks/`（两个已签名 APK）、全部许可与治理文档。解压后根目录为 `open-timewindow-1.9.0beta2/`。
+
+**源码包校验**：
+
+```bash
+sha256sum -c SHA256SUMS
+# open-timewindow-v1.9.0beta2-source.zip: OK
+```
+
+> 两个平台还各自自动提供 Git 归档形式的源码快照（`Source code (zip/tar.gz)`），内容由平台按标签生成，与本 Release 中的源码包等价但压缩参数不同，校验和以上述 `SHA256SUMS` 为准。
 
 ---
 
