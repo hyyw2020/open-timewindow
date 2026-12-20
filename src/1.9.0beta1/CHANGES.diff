@@ -1,0 +1,227 @@
+--- a/AndroidManifest.xml
++++ b/AndroidManifest.xml
+@@ -26,7 +26,7 @@
+                 <category android:name="android.intent.category.LAUNCHER"/>
+             </intent-filter>
+         </activity>
+-        <service android:enabled="true" android:foregroundServiceType="" android:icon="@drawable/tile" android:label="@string/app_name" android:name="com.likpia.timewindow.MyService">
++        <service android:enabled="true" android:foregroundServiceType="specialUse" android:icon="@drawable/tile" android:label="@string/app_name" android:name="com.likpia.timewindow.MyService">
+             <property android:name="android.foregroundServiceType.specialUse" android:value="悬浮时间窗与悬浮倒计时常驻显示"/>
+         </service>
+         <service android:exported="true" android:icon="@drawable/tile" android:label="@string/app_name" android:name="com.likpia.timewindow.QS" android:permission="android.permission.BIND_QUICK_SETTINGS_TILE">
+--- a/res/values/strings.xml
++++ b/res/values/strings.xml
+@@ -169,4 +169,5 @@
+     <string name="time_text_size">字体大小</string>
+     <string name="tip">提示</string>
+     <string name="title_time_pattern">设置时间样式</string>
++    <string name="overlay_perm_missing_boot">悬浮窗权限未开启，未随开机恢复</string>
+ </resources>
+--- a/smali/com/likpia/timewindow/MyService.smali
++++ b/smali/com/likpia/timewindow/MyService.smali
+@@ -1936,6 +1936,21 @@
+ 
+     invoke-static {v0, v1}, Lcom/likpia/timewindow/base/Utils;->e(Ljava/lang/Object;Ljava/lang/String;)V
+ 
++    # B2: Android 14(API34)+ 声明 specialUse 前台服务类型，低版本保持原两参调用
++    sget v1, Landroid/os/Build$VERSION;->SDK_INT:I
++
++    const/16 v2, 0x22
++
++    if-lt v1, v2, :cond_b2_2arg
++
++    # ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE
++    const/high16 v1, 0x10000000
++
++    invoke-virtual {p0, v3, v0, v1}, Landroid/app/Service;->startForeground(ILandroid/app/Notification;I)V
++
++    goto :cond_0
++
++    :cond_b2_2arg
+     invoke-virtual {p0, v3, v0}, Landroid/app/Service;->startForeground(ILandroid/app/Notification;)V
+ 
+     :cond_0
+--- a/smali/com/likpia/timewindow/Start.smali
++++ b/smali/com/likpia/timewindow/Start.smali
+@@ -217,6 +217,17 @@
+ 
+     .line 86
+     .line 87
++    # B3: 悬浮窗权限未开启 -> 明确提示，不静默失败（走 B7 的同步 Toast 方法）
++    sget-object p1, Lcom/likpia/timewindow/MyApp;->e:Lcom/likpia/timewindow/MyApp;
++
++    const v0, 0x7f0900a4
++
++    invoke-virtual {p1, v0}, Landroid/content/Context;->getString(I)Ljava/lang/String;
++
++    move-result-object p1
++
++    invoke-static {p1}, Lcom/likpia/timewindow/base/Utils;->toastMsg(Ljava/lang/String;)V
++
+     goto :goto_3
+ 
+     .line 88
+--- a/smali/com/likpia/timewindow/base/Utils.smali
++++ b/smali/com/likpia/timewindow/base/Utils.smali
+@@ -7458,7 +7458,7 @@
+     return-wide v4
+ .end method
+ 
+-.method public static l(Landroid/app/Activity;)V
++.method public static synchronized l(Landroid/app/Activity;)V
+     .locals 2
+ 
+     .line 1
+@@ -15338,3 +15338,39 @@
+     .line 1497
+     .line 1498
+ .end method
++
++# B7: 同步化的标准 Toast 序列（cancel→置null→新建→show）
++# 线程模型沿用既有实现（由调用方在主线程/UI Runnable 中调用），不新增 Handler 或线程
++.method public static synchronized toastMsg(Ljava/lang/String;)V
++    .locals 2
++
++    sget-object v0, Lcom/likpia/timewindow/base/Utils;->g:Landroid/widget/Toast;
++
++    if-eqz v0, :cond_b7_a
++
++    invoke-virtual {v0}, Landroid/widget/Toast;->cancel()V
++
++    :cond_b7_a
++    const/4 v0, 0x0
++
++    sput-object v0, Lcom/likpia/timewindow/base/Utils;->g:Landroid/widget/Toast;
++
++    sget-object v0, Lcom/likpia/timewindow/MyApp;->e:Lcom/likpia/timewindow/MyApp;
++
++    invoke-static {v0}, Lcom/likpia/timewindow/base/Utils;->c(Ljava/lang/Object;)V
++
++    const/4 v1, 0x0
++
++    invoke-static {v0, p0, v1}, Landroid/widget/Toast;->makeText(Landroid/content/Context;Ljava/lang/CharSequence;I)Landroid/widget/Toast;
++
++    move-result-object p0
++
++    sput-object p0, Lcom/likpia/timewindow/base/Utils;->g:Landroid/widget/Toast;
++
++    if-eqz p0, :cond_b7_b
++
++    invoke-virtual {p0}, Landroid/widget/Toast;->show()V
++
++    :cond_b7_b
++    return-void
++.end method
+--- a/smali/com/likpia/timewindow/core/FloatWindow.smali
++++ b/smali/com/likpia/timewindow/core/FloatWindow.smali
+@@ -8224,6 +8224,13 @@
+ 
+     .line 134
+     .line 135
++    # B5: 渠道名改用现有资源 string/notification_channel_service（渠道 id 与 importance 不变）
++    const v6, 0x7f09007c
++
++    invoke-virtual {v5, v6}, Landroid/content/Context;->getString(I)Ljava/lang/String;
++
++    move-result-object v6
++
+     .line 136
+     invoke-virtual {v5}, Landroid/content/Context;->getPackageName()Ljava/lang/String;
+ 
+@@ -8233,8 +8240,6 @@
+     move-result-object v5
+ 
+     .line 140
+-    const-string v6, "ContentValues"
+-
+     .line 141
+     .line 142
+     const/4 v7, 0x3
+--- a/smali/com/likpia/timewindow/ui/MainActivity.smali
++++ b/smali/com/likpia/timewindow/ui/MainActivity.smali
+@@ -11016,7 +11016,7 @@
+     .line 1
+     sget-object v0, Lcom/likpia/timewindow/util/BackupUtils;->a:Lcom/likpia/timewindow/util/BackupUtils;
+ 
+-    const-string v0, "https://3ep4x8lg24.k.topthink.com/@timewindow"
++    const-string v0, "https://github.com/godoge/timewindow-app/releases"
+ 
+     invoke-static {v10, v0}, Lcom/likpia/timewindow/util/BackupUtils;->q(Landroid/content/Context;Ljava/lang/String;)V
+ 
+@@ -13861,6 +13861,38 @@
+     .line 5
+     invoke-super {p0, p1}, Landroid/app/Activity;->onCreate(Landroid/os/Bundle;)V
+ 
++    # B1: Android 13 (API33)+ 运行时申请通知权限；低版本不执行任何相关调用
++    sget p1, Landroid/os/Build$VERSION;->SDK_INT:I
++
++    const/16 v2, 0x21
++
++    if-lt p1, v2, :cond_b1_skip
++
++    const-string p1, "android.permission.POST_NOTIFICATIONS"
++
++    invoke-virtual {p0, p1}, Landroid/content/Context;->checkSelfPermission(Ljava/lang/String;)I
++
++    move-result p1
++
++    if-eqz p1, :cond_b1_skip
++
++    const/4 v2, 0x1
++
++    new-array v2, v2, [Ljava/lang/String;
++
++    const/4 p1, 0x0
++
++    const-string v3, "android.permission.POST_NOTIFICATIONS"
++
++    aput-object v3, v2, p1
++
++    const/16 p1, 0x67
++
++    invoke-virtual {p0, v2, p1}, Landroid/app/Activity;->requestPermissions([Ljava/lang/String;I)V
++
++    :cond_b1_skip
++
++
+     .line 6
+     .line 7
+     .line 8
+--- a/smali/com/likpia/timewindow/util/ConfigKeys.smali
++++ b/smali/com/likpia/timewindow/util/ConfigKeys.smali
+@@ -733,7 +733,7 @@
+ 
+     .line 349
+     .line 350
+-    const-string v1, "\u6700\u9ad8(1\u6beb\u79d2)"
++    const-string v1, "\u6700\u9ad8(16\u6beb\u79d2)"
+ 
+     .line 351
+     .line 352
+--- a/smali/com/likpia/timewindow/util/MathEvaluator.smali
++++ b/smali/com/likpia/timewindow/util/MathEvaluator.smali
+@@ -290,6 +290,24 @@
+ 
+     check-cast p0, Ljava/lang/Double;
+ 
++    # B6: 单点收口——NaN / ±Infinity 统一为 0.0，避免 ÷0、%0 渲染 Infinity/NaN
++    invoke-virtual {p0}, Ljava/lang/Double;->doubleValue()D
++
++    move-result-wide v0
++
++    invoke-static {v0, v1}, Ljava/lang/Double;->isFinite(D)Z
++
++    move-result v2
++
++    if-nez v2, :cond_b6_fin
++
++    const-wide/16 v0, 0x0
++
++    :cond_b6_fin
++    invoke-static {v0, v1}, Ljava/lang/Double;->valueOf(D)Ljava/lang/Double;
++
++    move-result-object p0
++
+     return-object p0
+ .end method
+ 

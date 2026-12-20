@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="colorAccent">#ff00b0ff</color>
+    <color name="colorPrimary">#ff03a9f4</color>
+    <color name="colorPrimaryDark">#ff0096d8</color>
+    <color name="colorStatusNight">#ff161616</color>
+    <color name="colorToolbarNight">#ff212121</color>
+    <color name="line">#ffededed</color>
+    <color name="subtitle">#ff747474</color>
+</resources>

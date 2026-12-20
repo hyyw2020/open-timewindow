@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView android:layout_width="fill_parent" android:layout_height="wrap_content"
+  xmlns:android="http://schemas.android.com/apk/res/android">
+    <LinearLayout android:orientation="vertical" android:paddingLeft="24.0dip" android:paddingTop="16.0dip" android:paddingRight="24.0dip" android:paddingBottom="8.0dip" android:layout_width="fill_parent" android:layout_height="wrap_content">
+        <TextView android:textSize="12.0sp" android:textColor="@color/subtitle" android:layout_width="fill_parent" android:layout_height="wrap_content" android:text="@string/dynamic_color_hint" />
+        <FrameLayout android:background="#ff212121" android:layout_width="fill_parent" android:layout_height="72.0dip" android:layout_marginTop="12.0dip">
+            <TextView android:textSize="30.0sp" android:textStyle="bold" android:gravity="center" android:id="@id/dynamic_preview_text" android:layout_width="fill_parent" android:layout_height="fill_parent" android:text="@string/dynamic_preview_sample" />
+        </FrameLayout>
+        <FrameLayout android:background="@drawable/alpha_bg" android:layout_width="fill_parent" android:layout_height="30.0dip" android:layout_marginTop="10.0dip">
+            <View android:id="@id/dynamic_preview_bar" android:layout_width="fill_parent" android:layout_height="fill_parent" />
+        </FrameLayout>
+        <TextView android:textSize="12.0sp" android:textColor="@color/subtitle" android:layout_width="fill_parent" android:layout_height="wrap_content" android:layout_marginTop="4.0dip" android:text="@string/dynamic_range_hint" />
+        <LinearLayout android:gravity="center_vertical" android:orientation="horizontal" android:layout_width="fill_parent" android:layout_height="wrap_content" android:layout_marginTop="16.0dip">
+            <TextView android:textSize="15.0sp" android:layout_width="0.0dip" android:layout_height="wrap_content" android:text="@string/dynamic_base_color" android:layout_weight="1.0" />
+            <View android:id="@id/dynamic_base_swatch" android:background="@drawable/alpha_bg" android:layout_width="44.0dip" android:layout_height="26.0dip" />
+            <Button android:textColor="@color/colorPrimary" android:id="@id/btn_base_color" android:background="@null" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginLeft="10.0dip" android:text="@string/dynamic_pick_base" />
+        </LinearLayout>
+        <TextView android:textSize="12.0sp" android:textColor="@color/subtitle" android:layout_width="fill_parent" android:layout_height="wrap_content" android:text="@string/dynamic_base_hint" />
+        <LinearLayout android:gravity="center_vertical" android:orientation="horizontal" android:layout_width="fill_parent" android:layout_height="wrap_content" android:layout_marginTop="14.0dip">
+            <TextView android:textSize="14.0sp" android:layout_width="0.0dip" android:layout_height="wrap_content" android:text="@string/dynamic_hue_range" android:layout_weight="1.0" />
+            <TextView android:textSize="14.0sp" android:textColor="@color/colorPrimary" android:id="@id/tv_hue_value" android:layout_width="wrap_content" android:layout_height="wrap_content" />
+        </LinearLayout>
+        <SeekBar android:id="@id/sb_hue" android:layout_width="fill_parent" android:layout_height="wrap_content" android:max="180" />
+        <LinearLayout android:gravity="center_vertical" android:orientation="horizontal" android:layout_width="fill_parent" android:layout_height="wrap_content" android:layout_marginTop="6.0dip">
+            <TextView android:textSize="14.0sp" android:layout_width="0.0dip" android:layout_height="wrap_content" android:text="@string/dynamic_sat_range" android:layout_weight="1.0" />
+            <TextView android:textSize="14.0sp" android:textColor="@color/colorPrimary" android:id="@id/tv_sat_value" android:layout_width="wrap_content" android:layout_height="wrap_content" />
+        </LinearLayout>
+        <SeekBar android:id="@id/sb_sat" android:layout_width="fill_parent" android:layout_height="wrap_content" android:max="100" />
+        <LinearLayout android:gravity="center_vertical" android:orientation="horizontal" android:layout_width="fill_parent" android:layout_height="wrap_content" android:layout_marginTop="6.0dip">
+            <TextView android:textSize="14.0sp" android:layout_width="0.0dip" android:layout_height="wrap_content" android:text="@string/dynamic_val_range" android:layout_weight="1.0" />
+            <TextView android:textSize="14.0sp" android:textColor="@color/colorPrimary" android:id="@id/tv_val_value" android:layout_width="wrap_content" android:layout_height="wrap_content" />
+        </LinearLayout>
+        <SeekBar android:id="@id/sb_val" android:layout_width="fill_parent" android:layout_height="wrap_content" android:max="100" />
+        <LinearLayout android:gravity="center_vertical" android:orientation="horizontal" android:layout_width="fill_parent" android:layout_height="wrap_content" android:layout_marginTop="6.0dip">
+            <TextView android:textSize="14.0sp" android:layout_width="0.0dip" android:layout_height="wrap_content" android:text="@string/dynamic_period" android:layout_weight="1.0" />
+            <TextView android:textSize="14.0sp" android:textColor="@color/colorPrimary" android:id="@id/tv_period_value" android:layout_width="wrap_content" android:layout_height="wrap_content" />
+        </LinearLayout>
+        <SeekBar android:id="@id/sb_period" android:layout_width="fill_parent" android:layout_height="wrap_content" android:max="59" />
+        <TextView android:textSize="12.0sp" android:textColor="@color/subtitle" android:layout_width="fill_parent" android:layout_height="wrap_content" android:text="@string/dynamic_period_hint" />
+        <Switch android:textSize="14.0sp" android:id="@id/dynamic_loop_switch" android:layout_width="fill_parent" android:layout_height="wrap_content" android:layout_marginTop="12.0dip" android:text="@string/dynamic_loop" />
+        <TextView android:textSize="12.0sp" android:textColor="@color/subtitle" android:layout_width="fill_parent" android:layout_height="wrap_content" android:text="@string/dynamic_loop_hint" />
+    </LinearLayout>
+</ScrollView>

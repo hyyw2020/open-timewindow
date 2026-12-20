@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string-array name="net_time">
+        <item>本地时间</item>
+        <item>淘宝时间</item>
+        <item>京东时间</item>
+        <item>京东时间(备用)</item>
+        <item>美团时间</item>
+        <item>国家授时中心标准时间</item>
+    </string-array>
+    <string-array name="scene">
+        <item>秒数倒计时</item>
+        <item>目标时间倒计时</item>
+        <item>当天剩余</item>
+        <item>当月剩余</item>
+        <item>周一剩余</item>
+        <item>周二剩余</item>
+        <item>周三剩余</item>
+        <item>周四剩余</item>
+        <item>周五剩余</item>
+        <item>周六剩余</item>
+        <item>周日剩余</item>
+    </string-array>
+    <string-array name="show_type_arr">
+        <item>全部</item>
+        <item>仅竖屏</item>
+        <item>仅横屏</item>
+    </string-array>
+    <string-array name="update_urls">
+        <item>地址一</item>
+        <item>地址二</item>
+        <item>地址三</item>
+    </string-array>
+</resources>

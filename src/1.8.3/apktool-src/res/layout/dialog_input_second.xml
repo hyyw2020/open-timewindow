@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout android:orientation="vertical" android:paddingLeft="20.0dip" android:paddingRight="20.0dip" android:layout_width="fill_parent" android:layout_height="wrap_content"
+  xmlns:android="http://schemas.android.com/apk/res/android">
+    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginLeft="4.0dip" android:layout_marginTop="10.0dip" android:layout_marginRight="4.0dip" android:text="@string/input_second_hint" />
+    <FrameLayout android:layout_width="fill_parent" android:layout_height="wrap_content">
+        <EditText android:id="@id/edt_input" android:layout_width="fill_parent" android:layout_height="wrap_content" android:maxLength="11" android:inputType="textShortMessage" />
+        <ImageView android:layout_gravity="end|center" android:id="@id/clear" android:padding="10.0dip" android:layout_width="40.0dip" android:layout_height="40.0dip" android:src="@android:drawable/ic_menu_close_clear_cancel" />
+    </FrameLayout>
+    <CheckBox android:id="@id/cb_start" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/immediately_start" />
+    <TextView android:textColor="@android:color/black" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="5.0dip" android:text="@string/explain" />
+    <TextView android:textSize="14.0sp" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginLeft="2.0dip" android:layout_marginTop="5.0dip" android:layout_marginRight="2.0dip" android:text="@string/common_countdown_tip" />
+</LinearLayout>

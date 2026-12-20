@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView android:layout_width="fill_parent" android:layout_height="fill_parent"
+  xmlns:android="http://schemas.android.com/apk/res/android">
+    <LinearLayout android:orientation="vertical" android:padding="16.0dip" android:layout_width="fill_parent" android:layout_height="wrap_content">
+        <TextView android:textSize="20.0sp" android:textStyle="bold" android:layout_width="fill_parent" android:layout_height="wrap_content" android:layout_marginBottom="16.0dip" android:text="常见问题" />
+        <TextView android:textSize="16.0sp" android:textStyle="bold" android:layout_width="fill_parent" android:layout_height="wrap_content" android:text="如何加载外部字体？" />
+        <TextView android:textSize="16.0sp" android:layout_width="fill_parent" android:layout_height="wrap_content" android:layout_marginBottom="16.0dip" android:text="把字体文件(.ttf格式)放置到路径：根目录/Android/data/com.likpia.timewindow/files/Documents/fonts，然后时间窗内点击字体即可显示" />
+        <View android:background="#ffe0e0e0" android:layout_width="fill_parent" android:layout_height="1.0dip" android:layout_marginBottom="16.0dip" />
+        <TextView android:textSize="16.0sp" android:textStyle="bold" android:layout_width="fill_parent" android:layout_height="wrap_content" android:text="如何把时间显示成带有年、月、日、时、分、秒的样式？" />
+        <TextView android:textSize="16.0sp" android:layout_width="fill_parent" android:layout_height="wrap_content" android:layout_marginBottom="16.0dip" android:text="主界面选择时间显示格式，点击预设，然后找到yyyy-MM-dd HH:mm:ss的预设值，选择并且确定即可。(yyyy 表示年 MM 表示月 dd 表示日，以此类推，更多格式请查看格式说明)" />
+        <View android:background="#ffe0e0e0" android:layout_width="fill_parent" android:layout_height="1.0dip" android:layout_marginBottom="16.0dip" />
+        <TextView android:textSize="16.0sp" android:textStyle="bold" android:layout_width="fill_parent" android:layout_height="wrap_content" android:text="如何设置粗体？" />
+        <TextView android:textSize="16.0sp" android:layout_width="fill_parent" android:layout_height="wrap_content" android:layout_marginBottom="16.0dip" android:text="更新到V1.6.0以上的版本，在主界面中选择更换字体 - bold然后点击确定即可设置成粗体。" />
+        <TextView android:textSize="20.0sp" android:textStyle="bold" android:layout_width="fill_parent" android:layout_height="wrap_content" android:layout_marginTop="24.0dip" android:layout_marginBottom="16.0dip" android:text="关于URL Scheme" />
+        <TextView android:textSize="16.0sp" android:layout_width="fill_parent" android:layout_height="wrap_content" android:text="时间窗在V1.6.5版本中增加了一个URL Scheme" />
+        <TextView android:textSize="16.0sp" android:layout_width="fill_parent" android:layout_height="wrap_content" android:layout_marginBottom="24.0dip" android:text="Scheme地址：timewindow://test:9090/home" />
+        <TextView android:textSize="20.0sp" android:textStyle="bold" android:layout_width="fill_parent" android:layout_height="wrap_content" android:text="捐赠开发者" />
+        <ImageView android:layout_width="fill_parent" android:layout_height="wrap_content" android:src="@drawable/donation" />
+        <Button android:layout_gravity="center_horizontal" android:id="@id/btn_save_to_album" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/save_to_album" />
+    </LinearLayout>
+</ScrollView>
