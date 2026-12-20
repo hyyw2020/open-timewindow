@@ -17,6 +17,14 @@ original signing certificates. The bundled APKs are signed with a newly
 generated self-signed certificate and are NOT byte-compatible with, and must
 not be treated as, official upstream releases.
 
+Modifications relative to the upstream reproduction are documented in
+src/1.9.0beta1/CHANGES.diff, as required by section 4(b) of the License.
+
+This product includes the Kotlin standard library, developed by JetBrains
+s.r.o. and licensed under the Apache License, Version 2.0. See
+THIRD_PARTY_NOTICES.md for the complete third-party component inventory and
+license texts.
+
 Licensed under the Apache License, Version 2.0 (the "License");
 you may not use this product except in compliance with the License.
 You may obtain a copy of the License at

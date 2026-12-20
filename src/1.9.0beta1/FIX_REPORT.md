@@ -1,7 +1,19 @@
 # timewindow 1.9.0beta1 — B1–B8 修复报告（FIX_REPORT）
 
+> ## ⚠️ 文档状态说明（请先阅读）
+>
+> 本文件是 **1.9.0beta1 阶段**的原始修复记录，作为历史资料保留。经后续运行时自检，报告中的 **B2 与 B6 两处实现已被证明存在确定性崩溃**，并在 **1.9.0beta2** 中撤销或替换。因此：
+>
+> - **B1**：beta2 已移除该段的运行时权限申请，恢复与上游原版一致的行为。
+> - **B2**：报告 §B2 给出的三参 `startForeground` 实现**会在 API 34+ 触发 `InvalidForegroundServiceTypeException`**，beta2 已回退为两参调用。**请勿照本节代码改回。**
+> - **B6**：报告 §B6 使用的 `Double.isFinite` 自 **API level 24** 引入，而本项目 `minSdk=17`，beta2 已替换为 API level 1 起可用的 `isNaN` / `isInfinite` 等价判断。
+>
+> **当前源码以 `src/1.9.0beta1/` 目录内的实际文件为准**，其相对 beta1 的逐行改动见同目录 `CHANGES.diff`，崩溃修复的完整分析见仓库根目录 `BETA2_FIX.md`。
+>
+> 本节之外的历史描述（问题定位过程、原始审计对照表）仍然有效，可作为背景参考。
+
 修复基线：`dec/`（1.9.0beta1 去混淆源码，含此前重构版）
-改动文件：**9 个**，合计 **+124 / −5 行**（见 `CHANGES.diff`）
+改动文件：**9 个**，合计 **+124 / −5 行**（beta1 阶段；beta1 → beta2 的改动见 `CHANGES.diff`）
 验证产物：`fixed.apk`（`apktool b` + AXML 补丁，见 §3 工具链说明）
 
 ---
@@ -65,6 +77,8 @@ $ grep -n requestPermissions  dec/smali/.../ui/MainActivity.smali
 ---
 
 ## B2 · specialUse 前台服务配置残缺（中高，API 34）
+
+> **⚠️ 本节实现已在 1.9.0beta2 中撤销。** 下列三参 `startForeground` 代码传入的 `type` 值 `0x10000000` 并非 `FOREGROUND_SERVICE_TYPE_SPECIAL_USE`（正确值为 `0x40000000`），且与 manifest 声明不符，在 API 34+ 会抛出 `InvalidForegroundServiceTypeException` 导致服务启动即崩溃。beta2 已回退为两参调用，由系统依据 manifest 推断类型。**请勿依据本节代码实施修改。**
 
 **改动文件**
 1. `AndroidManifest.xml`（MyService 的 `<service>`）
@@ -186,6 +200,8 @@ $ grep -n 0x7f09007c   dec/smali/.../core/FloatWindow.smali   # 1（public.xml: 
 ---
 
 ## B6 · ÷0 / %0 渲染 Infinity/NaN（低）
+
+> **⚠️ 本节实现已在 1.9.0beta2 中替换。** 报告原文断言「`minSdk=17`，`Double.isFinite` 可用」有误：`Double.isFinite(double)` 自 **API level 24**（Android 7.0）才引入，在 minSdk=17 的设备上会抛出 `NoSuchMethodError`。beta2 已改为 API level 1 起可用的 `Double.isNaN(double)` / `Double.isInfinite(double)` 组合判断，保持「非有限值归零」的语义不变。**请勿依据本节代码实施修改。**
 
 **方案选择：推荐方案 —— 结果返回前单点收口**（`Double.isFinite`）。
 理由：`MathEvaluator.a()` 有多个 `return`/异常路径，运算层（`div-double`/`rem-double`）分散在求值主循环里；在唯一出口收口可用一处改动覆盖全部表达式路径，且**不影响任何正常运算的中间过程与优先级**。`minSdk=17`，`Double.isFinite` 可用，无需降级为 `!isNaN && !isInfinite`。
