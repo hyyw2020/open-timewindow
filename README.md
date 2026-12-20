@@ -85,7 +85,7 @@ Android 平台「时间窗」应用的**反编译还原与修复**工程集合�
 
 **验证结论**：修复后本版本的 framework 方法引用集合与上游原版**逐方法一致**，唯一新增为 API level 1 的 `Double.isInfinite`，不存在 API 级别越界风险。`startForeground` 三参调用、`Double.isFinite`、`requestPermissions`、`checkSelfPermission` 的引用计数均为 0。
 
-逐行改动见 [`src/1.9.0beta1/CHANGES.diff`](src/1.9.0beta1/CHANGES.diff)（可用 `git apply -p1` 干净应用），完整技术分析见 [BETA2_FIX.md](BETA2_FIX.md)。
+逐行改动见 [`src/1.9.0beta1/CHANGES.diff`](src/1.9.0beta1/CHANGES.diff)（Apache-2.0 §4(b) 修改声明，记录 beta1 → beta2 的实际差异；仓库收录的是已应用该补丁后的 beta2 状态，故在当前仓库直接 `git apply` 会因上下文已改变而失败，属预期行为），完整技术分析见 [BETA2_FIX.md](BETA2_FIX.md)。
 
 > **验证边界说明**：上述结论来自静态分析（反编译字节码对照 + DEX 结构校验）以及与经真机验证的原版在 API 调用面上的对齐。维护者不具备真机运行环境，实际运行结果需由使用者验证。
 
