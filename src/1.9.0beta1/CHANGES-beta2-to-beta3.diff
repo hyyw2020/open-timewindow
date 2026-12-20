@@ -1,0 +1,135 @@
+# Open TimeWindow — 1.9.0beta2 → 1.9.0beta3 改动清单
+#
+# 基线：1.9.0beta2（versionCode 63）
+# 目标：1.9.0beta3（versionCode 64，审计修复版）
+#
+# 本文件承担 Apache License 2.0 第 4(b) 条所要求的"修改声明"职能，
+# 逐行列出本版本相对 1.9.0beta2 的全部改动位置与内容。
+# 除下列四个文件外，源码与 1.9.0beta2 一致。
+#
+# 应用方式（用于将本补丁套用到 beta2 基线源码）：
+#   git apply -p1 src/1.9.0beta1/CHANGES-beta2-to-beta3.diff
+#
+# 注意：本仓库 src/1.9.0beta1/ 收录的是**已应用本补丁后的 beta3 状态**
+# （versionCode 64 / versionName 1.9.0beta3），因此在本仓库当前内容上
+# 直接执行 git apply 会因上下文已改变而失败，这是预期行为。
+# 本文件用于修改声明与审查核对，而非在当前仓库重复应用。
+#
+# ---- 改动摘要 ----
+#
+# F1  AndroidManifest.xml
+#     将 foregroundServiceType="specialUse" 的 subtype property 名称由非法的
+#     "android.foregroundServiceType.specialUse" 更正为官方常量
+#     "android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"。原名称不被系统识别，
+#     special-use 前台服务缺少合规的用途声明。
+#
+# F2  smali/com/likpia/timewindow/MyService.smali
+#     前台服务通知渠道 id 由 "defservice" 改为 "defservice_v2"，importance 由
+#     IMPORTANCE_MIN(0x1) 提升为 IMPORTANCE_LOW(0x2)，并删除遗留旧渠道。
+#     IMPORTANCE_MIN 级别的前台服务通知可能被系统隐藏，不满足前台服务通知
+#     必须对用户可见的要求；NotificationChannel 的 importance 创建后不可由
+#     应用修改，故采用新渠道 id 并清理旧渠道以覆盖升级安装场景。
+#
+# F3  smali/com/likpia/timewindow/util/ConfigKeys.smali
+#     刷新速度文案 "极高(3毫秒)" / "较高(10毫秒)" 分别更正为
+#     "极高(16毫秒)" / "较高(16毫秒)"。FloatWindow 以 Math.max(值,16) 作为
+#     实际刷新间隔下限，原文案声称的 3ms/10ms 无法达到，与运行时行为不符。
+#
+# F4  apktool.yml
+#     versionCode 由 63 提升至 64，versionName 由 1.9.0beta2 更新为 1.9.0beta3。
+#
+# ---- 评估但不修复的审计项（附独立判定依据）----
+#
+# N1  POST_NOTIFICATIONS 运行时申请：未授权仅导致通知不显示，不触发闪退；
+#     且 beta1 曾因在 onCreate 引入该申请偏离上游 framework 调用面导致崩溃，
+#     beta2 已移除。重新引入将回归已消除的崩溃风险，故不修复。
+# N2  帮助按钮跳转 Release 页：项目无 HelpActivity，activity_help.xml 为未使用
+#     的遗留资源；新增 Activity 需引入新组件与 Manifest 注册，扩大闪退面。
+#     该项属功能增强而非缺陷，故不在本修复版实施。
+# N3  Toast 静态字段 g 竞态：全部 50 处 Toast.makeText 位于主线程执行路径
+#     （UI 回调 / runOnUiThread / 主 Looper Handler / 广播主线程），且 g 的
+#     读取点为 0、show() 使用局部寄存器，字段被覆盖不会触发空指针或内容错乱。
+#     竞态不可触发，且 102 处 smali 批量改写与"无闪退"目标冲突，故不修复。
+# N4  悬浮窗权限引导缺失：MainActivity 已含完整的设置页跳转逻辑，该项不成立。
+#
+# ---- 以下为逐行差异 ----
+
+=== AndroidManifest.xml ===
+--- a/src/1.9.0beta1/AndroidManifest.xml
++++ b/src/1.9.0beta1/AndroidManifest.xml
+@@ -27,7 +27,7 @@
+             </intent-filter>
+         </activity>
+         <service android:enabled="true" android:foregroundServiceType="specialUse" android:icon="@drawable/tile" android:label="@string/app_name" android:name="com.likpia.timewindow.MyService">
+-            <property android:name="android.foregroundServiceType.specialUse" android:value="悬浮时间窗与悬浮倒计时常驻显示"/>
++            <property android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE" android:value="悬浮时间窗与悬浮倒计时常驻显示"/>
+         </service>
+         <service android:exported="true" android:icon="@drawable/tile" android:label="@string/app_name" android:name="com.likpia.timewindow.QS" android:permission="android.permission.BIND_QUICK_SETTINGS_TILE">
+             <intent-filter android:priority="1000">
+
+=== apktool.yml ===
+--- a/src/1.9.0beta1/apktool.yml
++++ b/src/1.9.0beta1/apktool.yml
+@@ -21,5 +21,5 @@
+   tag: null
+ version: 2.7.0-dirty
+ versionInfo:
+-  versionCode: 63
+-  versionName: 1.9.0beta2
++  versionCode: 64
++  versionName: 1.9.0beta3
+
+=== smali/com/likpia/timewindow/MyService.smali ===
+--- a/src/1.9.0beta1/smali/com/likpia/timewindow/MyService.smali
++++ b/src/1.9.0beta1/smali/com/likpia/timewindow/MyService.smali
+@@ -1874,9 +1874,14 @@
+ 
+     move-result-object v1
+ 
+-    const-string v2, "defservice"
++    # B8 FIX: 前台服务通知渠道的 importance 不得低于 IMPORTANCE_LOW。
++    # 原实现使用 IMPORTANCE_MIN(0x1)，该级别的通知可能被系统隐藏，
++    # 不满足前台服务通知必须对用户可见的要求。
++    # NotificationChannel 的 importance 在创建后不可由应用修改，
++    # 因此改用新的渠道 ID，并对遗留渠道执行删除，保证覆盖安装场景同样生效。
++    const-string v2, "defservice_v2"
+ 
+-    const/4 v3, 0x1
++    const/4 v3, 0x2
+ 
+     invoke-direct {v0, v2, v1, v3}, Landroid/app/NotificationChannel;-><init>(Ljava/lang/String;Ljava/lang/CharSequence;I)V
+ 
+@@ -1894,6 +1899,11 @@
+ 
+     invoke-virtual {v1, v0}, Landroid/app/NotificationManager;->createNotificationChannel(Landroid/app/NotificationChannel;)V
+ 
++    # 清理遗留渠道（importance 为 IMPORTANCE_MIN 的旧渠道），避免设置项中出现同名重复渠道
++    const-string v0, "defservice"
++
++    invoke-virtual {v1, v0}, Landroid/app/NotificationManager;->deleteNotificationChannel(Ljava/lang/String;)V
++
+     new-instance v0, Landroid/app/Notification$Builder;
+ 
+     invoke-virtual {p0}, Landroid/content/Context;->getApplicationContext()Landroid/content/Context;
+
+=== smali/com/likpia/timewindow/util/ConfigKeys.smali ===
+--- a/src/1.9.0beta1/smali/com/likpia/timewindow/util/ConfigKeys.smali
++++ b/src/1.9.0beta1/smali/com/likpia/timewindow/util/ConfigKeys.smali
+@@ -741,7 +741,7 @@
+ 
+     .line 353
+     .line 354
+-    const-string v1, "\u6781\u9ad8(3\u6beb\u79d2)"
++    const-string v1, "\u6781\u9ad8(16\u6beb\u79d2)"
+ 
+     .line 355
+     .line 356
+@@ -749,7 +749,7 @@
+ 
+     .line 357
+     .line 358
+-    const-string v1, "\u8f83\u9ad8(10\u6beb\u79d2)"
++    const-string v1, "\u8f83\u9ad8(16\u6beb\u79d2)"
+ 
+     .line 359
+     .line 360

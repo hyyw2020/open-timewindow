@@ -32,22 +32,25 @@ Android 平台「时间窗」应用的**反编译还原与修复**工程集合�
 .
 ├── apks/                                 # 已签名、可安装的 APK
 │   ├── timewindow-1.8.3-signed.apk       # 等价复刻版
-│   └── timewindow-1.9.0beta2-signed.apk  # 当前推荐：崩溃修复版
+│   ├── timewindow-1.9.0beta2-signed.apk  # 崩溃修复版（历史版本）
+│   └── timewindow-1.9.0beta3-signed.apk  # 当前推荐：审计修复版
 ├── src/
 │   ├── 1.8.3/                            # 1.8.3 等价复刻工程
 │   │   ├── apktool-src/                  # apktool 可构建工程（smali + res + 清单）
 │   │   ├── java-src/                     # CFR 反编译得到的 Java 源码（109 个类）
 │   │   ├── build.sh                      # 构建脚本
 │   │   └── README.orig.md                # 原随包说明与等价性核验表
-│   └── 1.9.0beta1/                       # 1.9.0beta2 修复版源码
-│       ├── AndroidManifest.xml           # versionCode=63 / versionName=1.9.0beta2
+│   └── 1.9.0beta1/                       # 1.9.0beta3 修复版源码
+│       ├── AndroidManifest.xml           # versionCode=64 / versionName=1.9.0beta3
 │       ├── apktool.yml
 │       ├── smali/                        # 128 个 smali 类（含 kotlinstdlib）
 │       ├── res/                          # 资源与文案
 │       ├── kotlin/                       # Kotlin 内建元数据（.kotlin_builtins）
 │       ├── FIX_REPORT.md                 # B1–B8 八项修复的定位、改动与验证
-│       └── CHANGES.diff                  # beta1 → beta2 逐行改动（Apache-2.0 §4(b) 修改声明）
+│       ├── CHANGES.diff                  # beta1 → beta2 逐行改动（Apache-2.0 §4(b) 修改声明）
+│       └── CHANGES-beta2-to-beta3.diff   # beta2 → beta3 逐行改动（§4(b) 修改声明）
 ├── BETA2_FIX.md                          # beta2 崩溃修复的完整技术说明
+├── BETA3_FIX.md                          # beta3 审计修复的完整技术报告
 ├── LICENSE                                # Apache License 2.0 全文
 ├── NOTICE                                 # 版权与来源声明
 ├── THIRD_PARTY_NOTICES.md                 # 第三方组件与许可证清单
@@ -58,18 +61,19 @@ Android 平台「时间窗」应用的**反编译还原与修复**工程集合�
 └── .gitignore
 ```
 
-> 目录名 `src/1.9.0beta1/` 沿用构建输入的命名，内容已同步为 1.9.0beta2 的修复后状态。判断版本请以 `apktool.yml` 中的 `versionCode` / `versionName` 为准。
+> 目录名 `src/1.9.0beta1/` 沿用构建输入的命名，内容已同步为 1.9.0beta3 的修复后状态。判断版本请以 `apktool.yml` 中的 `versionCode` / `versionName` 为准。
 
 ---
 
 ## 三、版本说明
 
-| 版本 | versionName / Code | targetSdk | DEX 类 / 方法 / 字段 | 状态 |
-|---|---|---|---|---|
-| 1.8.3 等价复刻版 | 1.8.3 / 61 | 32 | 109 / 802 / 280 | 与原版代码层字节级等价 |
-| **1.9.0beta2 修复版** | **1.9.0beta2 / 63** | 34 | 128 / 1192 / 463 | **当前推荐**：崩溃点已全部消除 |
+| 版本 | versionName / Code | targetSdk | 状态 |
+|---|---|---|---|
+| 1.8.3 等价复刻版 | 1.8.3 / 61 | 32 | 与原版代码层字节级等价 |
+| 1.9.0beta2 修复版 | 1.9.0beta2 / 63 | 34 | 崩溃修复版（历史版本） |
+| **1.9.0beta3 修复版** | **1.9.0beta3 / 64** | 34 | **当前推荐**：审计修复版 |
 
-**1.9.0beta2 是当前唯一推荐的 beta 版本。** 旧版 1.9.0beta1（versionCode 62）含确定性崩溃，已从本仓库及所有 Release 中删除，GitHub / Gitee 两端的 tag 亦已清除。
+**1.9.0beta3 是当前唯一推荐的 beta 版本。** 旧版 1.9.0beta1（versionCode 62）含确定性崩溃，已从本仓库及所有 Release 中删除。beta2（versionCode 63）作为历史版本保留，供对照核验。
 
 ---
 
@@ -88,6 +92,27 @@ Android 平台「时间窗」应用的**反编译还原与修复**工程集合�
 逐行改动见 [`src/1.9.0beta1/CHANGES.diff`](src/1.9.0beta1/CHANGES.diff)（Apache-2.0 §4(b) 修改声明，记录 beta1 → beta2 的实际差异；仓库收录的是已应用该补丁后的 beta2 状态，故在当前仓库直接 `git apply` 会因上下文已改变而失败，属预期行为），完整技术分析见 [BETA2_FIX.md](BETA2_FIX.md)。
 
 > **验证边界说明**：上述结论来自静态分析（反编译字节码对照 + DEX 结构校验）以及与经真机验证的原版在 API 调用面上的对齐。维护者不具备真机运行环境，实际运行结果需由使用者验证。
+
+---
+
+## 四·补、beta3 审计修复说明
+
+针对 beta2 收到的多份审计意见经独立判定后，实施四项修复，并对四项不成立或风险高于收益的意见给出不修复依据。
+
+| 编号 | 项目 | 判定与处置 |
+|---|---|---|
+| F1 | special-use subtype 属性名 | 不成立的属性名；更正为官方常量 `android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE` |
+| F2 | 前台服务通知渠道 importance | `IMPORTANCE_MIN` 通知可能被隐藏；改用新渠道 `defservice_v2` + `IMPORTANCE_LOW` 并删除旧渠道 |
+| F3 | 刷新速度文案 | 文案 3ms/10ms 与实际 16ms 下限不符；更正为 16ms |
+| F4 | 版本标识 | versionCode 63 → 64，versionName → 1.9.0beta3 |
+| N1 | POST_NOTIFICATIONS 申请 | 不修复：未授权仅影响通知显示、不闪退；重新引入将回归 beta2 已消除的崩溃路径 |
+| N2 | 帮助按钮跳转 | 不修复：属功能增强；项目无 HelpActivity，新增组件扩大闪退面 |
+| N3 | Toast 静态字段竞态 | 不修复：50 处调用均在主线程串行，`g` 读取点为 0、`show()` 用局部寄存器，竞态不可触发 |
+| N4 | 悬浮窗权限引导 | 不成立：`MainActivity` 已含完整设置页跳转 |
+
+逐行改动见 [`src/1.9.0beta1/CHANGES-beta2-to-beta3.diff`](src/1.9.0beta1/CHANGES-beta2-to-beta3.diff)，完整判定依据与构建验证见 [BETA3_FIX.md](BETA3_FIX.md)。
+
+> **验证边界说明**：beta3 未执行真机运行测试，不声明任何真机验证结论。验证覆盖构建、签名、结构与字节码层面。
 
 ---
 
@@ -110,7 +135,7 @@ Android 平台「时间窗」应用的**反编译还原与修复**工程集合�
 cd src/1.8.3
 apktool b apktool-src -o built.apk -f --aapt <aapt2路径>
 
-# 1.9.0beta2 修复版
+# 1.9.0beta3 修复版
 cd src/1.9.0beta1
 apktool b . -o built.apk -f --aapt <aapt2路径>
 ```
@@ -142,6 +167,7 @@ sha256sum -c SHA256SUMS
 ```
 apks/timewindow-1.8.3-signed.apk: OK
 apks/timewindow-1.9.0beta2-signed.apk: OK
+apks/timewindow-1.9.0beta3-signed.apk: OK
 ```
 
 **在 Release 下载目录校验**（覆盖从 Release 下载的全部资产，含源码包）：
@@ -155,12 +181,13 @@ sha256sum -c SHA256SUMS
 预期输出：
 
 ```
-timewindow-1.9.0beta2-signed.apk: OK
-open-timewindow-v1.9.0beta2-source.zip: OK
+timewindow-1.9.0beta3-signed.apk: OK
+open-timewindow-v1.9.0beta3-source.zip: OK
 README.md: OK
 NOTICE: OK
 LICENSE: OK
 BETA2_FIX.md: OK
+BETA3_FIX.md: OK
 THIRD_PARTY_NOTICES.md: OK
 CONTRIBUTING.md: OK
 SECURITY.md: OK
@@ -180,14 +207,15 @@ CODE_OF_CONDUCT.md: OK
 | [LICENSE](LICENSE) | Apache-2.0 许可证全文（Apache-2.0 §4(a) 要求附带） |
 | [NOTICE](NOTICE) | 版权与来源声明（§4(c) 要求保留） |
 | [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) | 第三方组件清单与许可证（§4(d) 要求声明） |
-| [`src/1.9.0beta1/CHANGES.diff`](src/1.9.0beta1/CHANGES.diff) | 修改声明（§4(b) 要求标注） |
+| [`src/1.9.0beta1/CHANGES.diff`](src/1.9.0beta1/CHANGES.diff) | beta1 → beta2 修改声明（§4(b) 要求标注） |
+| [`src/1.9.0beta1/CHANGES-beta2-to-beta3.diff`](src/1.9.0beta1/CHANGES-beta2-to-beta3.diff) | beta2 → beta3 修改声明（§4(b) 要求标注） |
 
 **Apache-2.0 义务履行对照：**
 
 | 条款 | 义务 | 履行方式 |
 |---|---|---|
 | §4(a) | 向接收者附带许可证副本 | 根目录 `LICENSE` |
-| §4(b) | 标注对原作品的修改 | `CHANGES.diff` + smali 内联注释 |
+| §4(b) | 标注对原作品的修改 | `CHANGES.diff` + `CHANGES-beta2-to-beta3.diff` + smali 内联注释 |
 | §4(c) | 保留 NOTICE 中的声明 | 根目录 `NOTICE` |
 | §4(d) | 声明第三方组件许可 | `THIRD_PARTY_NOTICES.md` |
 
@@ -220,29 +248,30 @@ CODE_OF_CONDUCT.md: OK
 
 ### 8.1 Release 资产清单
 
-两个平台的 `v1.9.0-beta2` Release 资产完全一致，共 11 项：
+两个平台的 `v1.9.0-beta3` Release 资产完全一致，共 12 项：
 
 | 资产 | 说明 |
 |---|---|
-| `timewindow-1.9.0beta2-signed.apk` | 已签名 APK（versionCode 63 / versionName 1.9.0beta2），当前推荐版本 |
-| `open-timewindow-v1.9.0beta2-source.zip` | **完整源码包**：由本仓库 `main` 分支经 `git archive` 生成，含 432 个文件，解压后与仓库工作区逐文件一致；源码内容对应发布标签 `v1.9.0-beta2`，并附本文档的 Release 资产清单与校验说明 |
+| `timewindow-1.9.0beta3-signed.apk` | 已签名 APK（versionCode 64 / versionName 1.9.0beta3），当前推荐版本 |
+| `open-timewindow-v1.9.0beta3-source.zip` | **完整源码包**：由本仓库 `main` 分支经 `git archive` 生成，解压后与仓库工作区逐文件一致；源码内容对应发布标签 `v1.9.0-beta3`，并附本文档的 Release 资产清单与校验说明 |
 | `SHA256SUMS` | Release 级校验和清单，以资产下载文件名编排，覆盖上述全部资产 |
 | `README.md` | 本文档 |
 | `NOTICE` | 版权与来源声明 |
 | `LICENSE` | Apache License 2.0 全文 |
 | `BETA2_FIX.md` | beta2 崩溃修复的完整技术说明 |
+| `BETA3_FIX.md` | beta3 审计修复的完整技术报告 |
 | `THIRD_PARTY_NOTICES.md` | 第三方组件与许可证清单 |
 | `CONTRIBUTING.md` | 贡献指南（含 DCO 与许可条款） |
 | `SECURITY.md` | 安全漏洞私下披露流程与响应时限 |
 | `CODE_OF_CONDUCT.md` | 社区行为准则（Contributor Covenant 2.1） |
 
-**源码包内容**：`src/1.8.3/`（等价复刻工程，含 apktool 工程与 CFR 反编译的 Java 源码）、`src/1.9.0beta1/`（1.9.0beta2 修复版源码，含 smali / res / kotlin 与 `CHANGES.diff`、`FIX_REPORT.md`）、`apks/`（两个已签名 APK）、全部许可与治理文档。解压后根目录为 `open-timewindow-1.9.0beta2/`。
+**源码包内容**：`src/1.8.3/`（等价复刻工程，含 apktool 工程与 CFR 反编译的 Java 源码）、`src/1.9.0beta1/`（1.9.0beta3 修复版源码，含 smali / res / kotlin 与 `CHANGES.diff`、`CHANGES-beta2-to-beta3.diff`、`FIX_REPORT.md`）、`apks/`（三个已签名 APK）、全部许可与治理文档。解压后根目录为 `open-timewindow-1.9.0beta3/`。
 
 **源码包校验**：
 
 ```bash
 sha256sum -c SHA256SUMS
-# open-timewindow-v1.9.0beta2-source.zip: OK
+# open-timewindow-v1.9.0beta3-source.zip: OK
 ```
 
 > 两个平台还各自自动提供 Git 归档形式的源码快照（`Source code (zip/tar.gz)`），内容由平台按标签生成，与本 Release 中的源码包等价但压缩参数不同，校验和以上述 `SHA256SUMS` 为准。

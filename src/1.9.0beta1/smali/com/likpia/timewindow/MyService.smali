@@ -1874,9 +1874,14 @@
 
     move-result-object v1
 
-    const-string v2, "defservice"
+    # B8 FIX: 前台服务通知渠道的 importance 不得低于 IMPORTANCE_LOW。
+    # 原实现使用 IMPORTANCE_MIN(0x1)，该级别的通知可能被系统隐藏，
+    # 不满足前台服务通知必须对用户可见的要求。
+    # NotificationChannel 的 importance 在创建后不可由应用修改，
+    # 因此改用新的渠道 ID，并对遗留渠道执行删除，保证覆盖安装场景同样生效。
+    const-string v2, "defservice_v2"
 
-    const/4 v3, 0x1
+    const/4 v3, 0x2
 
     invoke-direct {v0, v2, v1, v3}, Landroid/app/NotificationChannel;-><init>(Ljava/lang/String;Ljava/lang/CharSequence;I)V
 
@@ -1893,6 +1898,11 @@
     check-cast v1, Landroid/app/NotificationManager;
 
     invoke-virtual {v1, v0}, Landroid/app/NotificationManager;->createNotificationChannel(Landroid/app/NotificationChannel;)V
+
+    # 清理遗留渠道（importance 为 IMPORTANCE_MIN 的旧渠道），避免设置项中出现同名重复渠道
+    const-string v0, "defservice"
+
+    invoke-virtual {v1, v0}, Landroid/app/NotificationManager;->deleteNotificationChannel(Ljava/lang/String;)V
 
     new-instance v0, Landroid/app/Notification$Builder;
 
