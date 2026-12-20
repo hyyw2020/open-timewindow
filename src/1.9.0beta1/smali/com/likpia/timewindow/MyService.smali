@@ -1936,21 +1936,9 @@
 
     invoke-static {v0, v1}, Lcom/likpia/timewindow/base/Utils;->e(Ljava/lang/Object;Ljava/lang/String;)V
 
-    # B2: Android 14(API34)+ 声明 specialUse 前台服务类型，低版本保持原两参调用
-    sget v1, Landroid/os/Build$VERSION;->SDK_INT:I
-
-    const/16 v2, 0x22
-
-    if-lt v1, v2, :cond_b2_2arg
-
-    # ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE
-    const/high16 v1, 0x10000000
-
-    invoke-virtual {p0, v3, v0, v1}, Landroid/app/Service;->startForeground(ILandroid/app/Notification;I)V
-
-    goto :cond_0
-
-    :cond_b2_2arg
+    # B2 FIX: 统一使用两参 startForeground，与官方原版(已验证不闪退)一致。
+    # Android 14 上系统从 manifest 的 foregroundServiceType=specialUse 推断类型，
+    # 避免三参传入非法 type 触发 InvalidForegroundServiceTypeException 崩溃。
     invoke-virtual {p0, v3, v0}, Landroid/app/Service;->startForeground(ILandroid/app/Notification;)V
 
     :cond_0

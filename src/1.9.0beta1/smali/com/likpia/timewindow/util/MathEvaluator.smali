@@ -290,17 +290,27 @@
 
     check-cast p0, Ljava/lang/Double;
 
-    # B6: 单点收口——NaN / ±Infinity 统一为 0.0，避免 ÷0、%0 渲染 Infinity/NaN
+    # B6 FIX: 用 API1 的 isNaN/isInfinite 判断替代高 API 的有限性判断，
+    # 保持"仅非有限结果归零"语义，兼容 minSdk=17。
     invoke-virtual {p0}, Ljava/lang/Double;->doubleValue()D
 
     move-result-wide v0
 
-    invoke-static {v0, v1}, Ljava/lang/Double;->isFinite(D)Z
+    invoke-static {v0, v1}, Ljava/lang/Double;->isNaN(D)Z
 
     move-result v2
 
-    if-nez v2, :cond_b6_fin
+    if-nez v2, :cond_b6_zero
 
+    invoke-static {v0, v1}, Ljava/lang/Double;->isInfinite(D)Z
+
+    move-result v2
+
+    if-nez v2, :cond_b6_zero
+
+    goto :cond_b6_fin
+
+    :cond_b6_zero
     const-wide/16 v0, 0x0
 
     :cond_b6_fin
